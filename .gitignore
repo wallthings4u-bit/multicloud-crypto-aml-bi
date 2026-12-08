@@ -11,3 +11,5 @@ __pycache__/
 memo*
 # Streamlit
 .streamlit/secrets.toml
+
+.venv/
