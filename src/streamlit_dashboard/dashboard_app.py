@@ -80,7 +80,10 @@ def render_rule_detail(display_df: pd.DataFrame, selected_rows: list[int]) -> No
 # 30秒ごとに部分自動更新する監視セクション
 @st.fragment(run_every="30s")
 def render_live_monitor(selected_severity: list[str], only_alerts: bool, max_rows: int) -> None:
-    df_raw = load_latest_transactions(max_files=20)
+    df_raw, is_demo = load_latest_transactions(max_files=20)
+    if is_demo:
+        st.info("💡 **デモモードで動作中**：`AZURE_STORAGE_CONNECTION_STRING` が未設定のため、サンプルの監視データを表示しています。")
+
     if df_raw.empty:
         st.warning("表示できる取引データがありません。")
         return
