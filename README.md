@@ -9,13 +9,13 @@ AWS と Azure を組み合わせたマルチクラウド構成によるデータ
 
 ```mermaid
 flowchart LR
-        EB["⏰ EventBridge"] --> Lambda["⚡ AWS Lambda"]
-    Lambda --> S3[("🪣 Amazon S3")]
-    Lambda --> SNS["🔔 Amazon SNS"]
-    Func["⚙️ Azure Functions"] -->|データ取得| S3
-    Func --> Storage[("🗄️ Azure Storage")]
-    Storage --> PBI["📊 Power BI"]
-    Storage --> St["📈 Streamlit"]
+EB["⏰ EventBridge"] --> Lambda["⚡ AWS Lambda"]
+Lambda --> S3[("🪣 Amazon S3")]
+Lambda --> SNS["🔔 Amazon SNS"]
+S3 <-->|データ取得| Func["⚙️ Azure Functions"]
+Func -->|データ入力| Storage[("🗄️ Azure Storage")]
+Storage --> PBI["📊 Power BI"]
+Storage --> St["📈 Streamlit"]
 
 classDef aws fill:#FF9900,stroke:#232F3E,stroke-width:2px,color:#000000
 classDef azure fill:#0078d4,stroke:#232F3E,stroke-width:2px,color:#000000
