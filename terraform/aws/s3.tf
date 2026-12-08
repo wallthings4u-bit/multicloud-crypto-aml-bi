@@ -5,6 +5,7 @@ resource "random_id" "bucket_suffix" {
 
 resource "aws_s3_bucket" "aml_datalake" {
   bucket        = "multicloud-crypto-aml-${random_id.bucket_suffix.hex}"
+  #検証・再構築時にバケット内にデータが残っていても terraform destroy で一括削除できるよう許可
   force_destroy = true
 }
 
