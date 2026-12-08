@@ -113,8 +113,8 @@ GitHub Actions（ci-src.yml）により、Ruff による静的解析やランタ
 │       ├── outputs.tf                # 構築リソースの出力値定義 (接続文字列等)
 │       ├── storage.tf                # 分析結果格納用 Azure Storage アカウント・コンテナ定義
 │       └── variables.tf              # Azure リソース用入力変数定義
-└── README.md                         # プロジェクト概要・アーキテクチャ・手順書
-
+├── .gitignore             # Git管理除外ファイル設定
+└── README.md              # プロジェクト概要・アーキテクチャ・手順書
 ```
 
 ## 5. 🚀 使用方法
