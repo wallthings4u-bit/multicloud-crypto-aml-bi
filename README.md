@@ -42,6 +42,14 @@ Azure Functions が定期実行され、専用IAM権限（iam_azure_sync.tf）�
 5. BIレポート・Webアプリでの可視化（Azure Storage → Power BI / Streamlit）
 Azure Storage に格納されたデータを読み込み、経営・コンプライアンス報告用の Power BI レポートと、現場アナリストが詳細調査を行う Streamlit ダッシュボードの双方で可視化します。
 
+## 📊 ダッシュボード画面イメージ
+
+### Streamlit リアルタイム監視ダッシュボード
+![Streamlit リアルタイム監視ダッシュボード](docs/images/streamlit_dashboard.png)
+
+### Power BI 日次監視レポート
+![Power BI 日次監視レポート](docs/images/powerbi_report.png)
+
 ## 2. 技術スタック
 本システムで使用している主な技術・サービスの一覧です。
 
