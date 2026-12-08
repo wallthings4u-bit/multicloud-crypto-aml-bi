@@ -5,8 +5,8 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 import streamlit as st
-from streamlit.errors import StreamlitSecretNotFoundError 
 from azure.storage.blob import BlobServiceClient
+from streamlit.errors import StreamlitSecretNotFoundError
 
 CONTAINER_NAME = "aml-transactions"
 JST = timezone(timedelta(hours=9))
