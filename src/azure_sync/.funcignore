@@ -1,0 +1,7 @@
+# Azure Functions デプロイ時にクラウド側へアップロードしない除外ファイル一覧
+.git*
+.vscode
+__pycache__
+.venv
+local.settings.json
+test

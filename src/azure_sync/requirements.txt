@@ -1,0 +1,11 @@
+# Azure Functions ランタイム本体
+azure-functions
+
+# Azure マネージドIDによる OIDC トークン取得・キーレス認証用
+azure-identity
+
+# Azure Blob Storage への Parquet ファイルアップロード用
+azure-storage-blob
+
+# AWS STS (OIDC 認証) および S3 からのデータダウンロード用
+boto3
