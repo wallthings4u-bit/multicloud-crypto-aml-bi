@@ -1,7 +1,9 @@
 import logging
+logger = logging.getLogger(__name__)
 import os
-import boto3
+
 import azure.functions as func
+import boto3
 from azure.identity import ManagedIdentityCredential
 from azure.storage.blob import BlobServiceClient
 
@@ -40,7 +42,7 @@ def sync_s3_to_blob():
             container_client.upload_blob(name=key, data=body, overwrite=True)
             synced_count += 1
 
-    logging.info(f"Synced {synced_count} new parquet files to Azure Blob.")
+    logger.info(f"Synced {synced_count} new parquet files to Azure Blob.")
     return synced_count
 
 # ==============================================================================
@@ -48,7 +50,7 @@ def sync_s3_to_blob():
 # ==============================================================================
 @app.timer_trigger(schedule="0 */5 * * * *", arg_name="myTimer", run_on_startup=False)
 def scheduled_s3_sync(myTimer: func.TimerRequest) -> None:
-    logging.info("Scheduled S3 to Blob sync started.")
+    logger.info("Scheduled S3 to Blob sync started.")
     sync_s3_to_blob()
 
 # ==============================================================================
@@ -56,10 +58,10 @@ def scheduled_s3_sync(myTimer: func.TimerRequest) -> None:
 # ==============================================================================
 @app.route(route="sync", auth_level=func.AuthLevel.FUNCTION)
 def manual_s3_sync(req: func.HttpRequest) -> func.HttpResponse:
-    logging.info("Manual HTTP S3 to Blob sync triggered.")
+    logger.info("Manual HTTP S3 to Blob sync triggered.")
     try:
         count = sync_s3_to_blob()
         return func.HttpResponse(f"Synced {count} new parquet files.", status_code=200)
     except Exception as e:
-        logging.exception("Failed to sync S3 to Blob.")
-        return func.HttpResponse(f"Error: {str(e)}", status_code=500)
+        logger.exception("Failed to sync S3 to Blob.")
+        return func.HttpResponse(f"Error: {e!s}", status_code=500)

@@ -1,6 +1,5 @@
 import pandas as pd
 import streamlit as st
-
 from data_loader import RULE_MASTER, load_latest_transactions
 
 # ページ基本設定（ワイドレイアウト）

@@ -2,8 +2,10 @@ import io
 import os
 import random
 from datetime import datetime, timedelta, timezone
+
 import pandas as pd
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError 
 from azure.storage.blob import BlobServiceClient
 
 CONTAINER_NAME = "aml-transactions"
@@ -39,7 +41,7 @@ def get_connection_string() -> str | None:
         return env_conn
     try:
         return st.secrets.get("AZURE_STORAGE_CONNECTION_STRING")
-    except Exception:
+    except StreamlitSecretNotFoundError:
         return None
 
 

@@ -3,6 +3,7 @@ import json
 import os
 import urllib.request
 from datetime import datetime, timedelta, timezone
+
 import boto3
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -129,7 +130,7 @@ def lambda_handler(event, context):
 
             if result["severity"] == "HIGH":
                 high_alerts.append(result)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"Error processing {txid}: {e}")
 
     if not records:
