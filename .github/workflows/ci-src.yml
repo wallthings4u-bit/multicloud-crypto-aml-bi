@@ -1,0 +1,71 @@
+name: CI for src
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - '.github/workflows/ci-src.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+
+jobs:
+  # 1. src/ 配下の全 Python ファイルの文法・品質チェック
+  lint-all-src:
+    name: Lint all Python files in src/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install ruff
+      - run: ruff check src/
+
+  # 2. AWS Collector (Lambda) の構文・コンパイル検証
+  verify-aws-collector:
+    name: Verify AWS Collector (Lambda)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile src/aws_collector/lambda_function.py
+
+  # 3. Azure Sync (Functions) の依存関係・コンパイル検証
+  verify-azure-sync:
+    name: Verify Azure Sync (Functions)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install -r src/azure_sync/requirements.txt
+          python -m py_compile src/azure_sync/function_app.py
+
+  # 4. Streamlit Dashboard のデモモード動作確認
+  verify-streamlit-demo:
+    name: Verify Streamlit Dashboard (Demo Mode)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Streamlit dependencies
+        run: pip install -r src/streamlit_dashboard/requirements.txt
+      - name: Test Demo Mode data loader
+        working-directory: src/streamlit_dashboard
+        run: |
+          python - << 'EOF'
+          from data_loader import load_latest_transactions
+          df, is_demo = load_latest_transactions()
+          assert is_demo is True, "Expected demo mode"
+          assert len(df) == 30, f"Expected 30 rows, got {len(df)}"
+          print("Demo mode OK:", df.shape)
+          EOF
