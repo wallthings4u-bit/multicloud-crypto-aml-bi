@@ -54,7 +54,7 @@ Azure の接続設定を行わなくても、クローンしてそのまま起�
 
 ### 1. リポジトリのクローン
 ```bash
-git clone https://github.com
+git clone https://github.com/wallthings4u-bit/multicloud-crypto-aml-bi.git
 cd multicloud-crypto-aml-bi
 ```
 
