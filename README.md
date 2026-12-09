@@ -87,7 +87,8 @@ class StMonitor,StSearch st
    Glue Crawler（定期課金）を使わず、Glue 外部テーブルの Partition Projection 機能を有効化することで、日次で追加される S3 パーティションをリアルタイムかつ追加コストゼロで検索可能にしています。
 4. **本番（prod）とローカルデモ（dev）のモジュール分離と再現性担保**
    `athena_prod_loader.py`（本番 Athena 実行）と `athena_dev_loader.py`（サンプルデータに対する DuckDB ローカルSQL実行）を分離し、クラウド環境が未構築でもローカル環境で実クエリ動作と画面検証が完結する設計にしています。
-
+5. **閉域運用を前提としたセキュアな実行モデル（ゼロ公開面設計）**
+   AML調査コンソールは機密性の高い取引ログを扱うため、インターネットへ無防備にWeb公開せず、許可された担当者端末（ローカル環境）から最小権限IAM（`athena.tf`）を通じて直接 AWS Athena / Azure Storage を参照する閉じた運用モデルを採用しています。
 ---
 
 ## 4. ディレクトリ構成
@@ -146,39 +147,13 @@ class StMonitor,StSearch st
 ```
 
 ---
-
 ## 5. 🚀 使用方法
 
-### 1. Streamlit アプリの起動（デモモード対応）
+### 1. Terraform によるインフラ構築（IaC）
 
-AWS / Azure の接続設定がなくても、内蔵のダミーデータ（デモモード）ですぐに両画面の動作確認が可能です。
+最初に AWS および Azure のクラウド環境（S3 / Lambda / Glue / Athena / Azure Functions / Storage 等）を構築します。各ディレクトリ配下で Terraform を実行してください（事前に `terraform.tfvars` へ必要な変数を記載します）。
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r src/streamlit_dashboard/requirements.txt
-
-# ① リアルタイム監視ダッシュボード（Azure Storage / デモ対応）の起動
-streamlit run src/streamlit_dashboard/dashboard_app.py
-
-# ② ログ探索・新ルール検証コンソール（Amazon Athena / DuckDBデモ対応）の起動
-streamlit run src/streamlit_dashboard/athena_search_app.py
-```
-
-※ Windows 環境で仮想環境を有効化する場合は、2行目を `.venv\Scripts\activate` に置き換えてください。  
-※ 起動後、ブラウザで `http://localhost:8501` にアクセスすると画面が表示されます。
-
-### 2. Power BI レポートの確認
-
-1. Windows 環境に Power BI Desktop をインストールします。
-2. リポジトリ内の `powerbi/暗号資産AML日次監視レポート.pbix` を開きます。
-3. データソース設定から Azure Storage の接続情報を指定し、「最新の情報に更新」をクリックすると最新のアラート集計が反映されます。
-
-### 3. Terraform によるインフラ構築（IaC）
-
-AWS および Azure の環境を構築・変更する場合は、各ディレクトリ配下で Terraform を実行します。事前に `terraform.tfvars` へ必要な変数（プロジェクト名や環境設定など）を記載してください。
-
-**AWS 環境の構築コマンド（S3 / Lambda / Glue / Athena 等）：**
+**AWS 環境の構築コマンド：**
 
 ```bash
 cd terraform/aws
@@ -195,3 +170,48 @@ terraform init
 terraform plan
 terraform apply
 ```
+
+※ クラウド環境を構築せずにローカルのダミーデータだけで画面を試したい場合は、この手順をスキップして次の「2. Streamlit アプリの起動」へ進めます。
+
+---
+
+### 2. Streamlit アプリの起動（デモモード対応）
+
+AWS / Azure の接続設定がなくても、内蔵のダミーデータ（デモモード）ですぐに画面の動作確認が可能です。  
+各ブロック右上のコピーボタンからそのままターミナルに貼り付けて実行できます（起動後 `http://localhost:8501` で開きます）。
+
+**① 初回セットアップ（仮想環境の作成とライブラリ導入）**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r src/streamlit_dashboard/requirements.txt
+```
+
+※ Windows（PowerShell / コマンドプロンプト）で仮想環境を有効化する場合は、2行目を `.venv\Scripts\activate` に置き換えてください。
+
+**② リアルタイム監視ダッシュボードの起動（Azure Storage / デモ対応）**
+
+```bash
+source .venv/bin/activate
+streamlit run src/streamlit_dashboard/dashboard_app.py
+```
+
+**③ ログ探索・新ルール検証コンソールの起動（Amazon Athena / DuckDBデモ対応）**
+
+```bash
+source .venv/bin/activate
+streamlit run src/streamlit_dashboard/athena_search_app.py
+```
+
+**本番データ（AWS S3 / Azure Storage）に接続して使う場合：**
+- **AWS Athena 探索画面（`athena_search_app.py`）**: 上記「1. Terraform によるインフラ構築」完了後、AWS CLI の認証情報が有効な状態で起動し、左サイドバーの「デモモード（ローカルDuckDB）」を OFF に切り替えます。
+- **Azure リアルタイム監視画面（`dashboard_app.py`）**: 環境変数 `AZURE_STORAGE_CONNECTION_STRING` を設定して起動すると、自動的に本番の Azure Blob Storage に接続します。
+
+---
+
+### 3. Power BI レポートの確認
+
+1. Windows 環境に Power BI Desktop をインストールします。
+2. リポジトリ内の `powerbi/暗号資産AML日次監視レポート.pbix` を開きます。
+3. データソース設定から Azure Storage の接続情報を指定し、「最新の情報に更新」をクリックすると最新のアラート集計が反映されます。
