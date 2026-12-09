@@ -72,7 +72,7 @@ def generate_demo_datalake(num_rows: int = 200) -> pd.DataFrame:
 # Athenaのテーブル名指定をローカル変数名に置換し、実際にSQLクエリを実行して結果と統計を返す
 def execute_dev_query(sql: str) -> tuple[pd.DataFrame, dict]:
     start_time = time.perf_counter()
-    transactions = generate_demo_datalake(num_rows=200)  # noqa: F841 (DuckDBが変数名で参照)
+    transactions = generate_demo_datalake(num_rows=200)
 
     local_sql = sql.replace("crypto_aml_db.transactions", "transactions")
     con = duckdb.connect(database=":memory:")
