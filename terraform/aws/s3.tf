@@ -16,3 +16,41 @@ resource "aws_s3_bucket_public_access_block" "aml_datalake" {
   ignore_public_acls      = true
   restrict_public_buckets = true
 }
+
+# データレイクのライフサイクル管理（AML法定保存要件対応のGlacier階層化＆一時結果の自動削除）
+resource "aws_s3_bucket_lifecycle_configuration" "aml_datalake" {
+  bucket = aws_s3_bucket.aml_datalake.id
+
+  # ルール1: 取引ログ（transactions/）は90日後にGlacierへ移行し、7年（2555日）後に削除
+  rule {
+    id     = "archive-aml-transactions"
+    status = "Enabled"
+
+    filter {
+      prefix = "transactions/"
+    }
+
+    transition {
+      days          = 90
+      storage_class = "GLACIER_IR"
+    }
+
+    expiration {
+      days = 2555
+    }
+  }
+
+  # ルール2: Athenaのクエリ結果一時ファイル（athena-results/）は7日後に自動削除
+  rule {
+    id     = "cleanup-athena-results"
+    status = "Enabled"
+
+    filter {
+      prefix = "athena-results/"
+    }
+
+    expiration {
+      days = 7
+    }
+  }
+}
